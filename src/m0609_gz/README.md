@@ -185,7 +185,7 @@ ros2 launch m0609_gz moveit.launch.py rg2:=true camera:=true
 
 RViz에서 손목에 브라켓과 카메라가 보이고, **Plan**이 시작 상태 충돌 없이 성공하는지 확인한다. 실물 핸드-아이와의 비교는 [검증 기록](../../docs/validation.md#손목-카메라-모델)에 있다.
 
-**팀 프로젝트와의 관계.** 협동2 `work_project`의 `work_bringup/config/moveit/`은 이 모델에서 ros2_control·Gazebo 부분을 뺀 계획 전용 사본(`m0609_rg2_camera.urdf.xacro`, `.srdf.xacro`)을 쓴다. 충돌 쌍이나 장착을 바꾸면 양쪽을 같이 고친다.
+**팀 프로젝트와의 관계.** 협동2 `work_project`의 `work_bringup/launch/moveit.launch.py`는 이 패키지를 작업공간 `src/`에 clone한 것을 참조해 `urdf/m0609.urdf.xacro`와 `config/m0609.srdf.xacro`를 `rg2:=true camera:=true`로 읽는다(실물용: `/dsr01`, 계획 전용, Pilz+OMPL, `use_sim_time` false, 관절 한계는 팀 `joint_limits.yaml`). 모델 안의 Gazebo·ros2_control 부분은 MoveIt이 쓰지 않으며, 빌드에는 `ament_cmake`만 필요하다. 파일 경로, xacro 인자(`rg2`, `camera`), 링크 이름(`world`, `tool0`, `bracket_link`, `camera_link`, `rg2_*`)을 바꾸면 팀 로봇 코드에 영향이 있다.
 
 ## MoveIt에서 RG2와 팔 끝 제어
 
