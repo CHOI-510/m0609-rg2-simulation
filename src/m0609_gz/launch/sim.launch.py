@@ -22,13 +22,16 @@ import xacro
 def launch_simulation(context):
     with_rg2 = IfCondition(LaunchConfiguration('rg2')).evaluate(context)
     with_pick = IfCondition(LaunchConfiguration('pick')).evaluate(context)
+    with_camera = IfCondition(LaunchConfiguration('camera')).evaluate(context)
+    if with_camera and not with_rg2:
+        raise ValueError('camera:=true requires rg2:=true')
     if with_pick and not with_rg2:
         raise ValueError('pick:=true requires rg2:=true')
     description_share = get_package_share_path('dsr_description2')
     sim_share = get_package_share_path('ros_gz_sim')
     model = get_package_share_path('m0609_gz') / 'urdf' / 'm0609.urdf.xacro'
     robot_description = xacro.process_file(
-        str(model), mappings={'rg2': str(with_rg2).lower()}
+        str(model), mappings={'rg2': str(with_rg2).lower(), 'camera': str(with_camera).lower()}
     ).toxml()
     world_name = 'pick' if with_pick else 'empty'
     world_file = str(model.parents[1] / 'worlds' / 'pick.sdf') if with_pick else 'empty.sdf'
@@ -113,6 +116,10 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'rg2', default_value='false', choices=['true', 'false'],
             description='Attach and control the RG2 gripper',
+        ),
+        DeclareLaunchArgument(
+            'camera', default_value='false', choices=['true', 'false'],
+            description='Add the RealSense wrist bracket and D435 camera (needs rg2:=true)',
         ),
         DeclareLaunchArgument('pick', default_value='false', choices=['true', 'false']),
         OpaqueFunction(function=launch_simulation),

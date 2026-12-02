@@ -168,6 +168,25 @@ ros2 topic echo /joint_states --once
 
 mimic 관절 5개는 두 자세 모두 지정 배율을 따랐다. 구동 관절 측정값에 배율을 적용한 값과의 최대 차이는 약 0.00000126 rad였다. 팔 6축은 0 rad 부근을 유지했다.
 
+## 손목 브라켓과 카메라 (`camera:=true`)
+
+`camera:=true`(`rg2:=true` 필요)는 실물 셀과 같은 손목 장착을 모델에 더한다. 기본값은 `false`라서 위의 RG2·파지 검증 경로는 바뀌지 않는다.
+
+- `urdf/m0609.urdf.xacro`가 설치된 `m0609_rg2_bringup/urdf/realsense_bracket.urdf.xacro`를 포함한다. `bracket_link`는 실물 브라켓 STL(충돌은 94.985 × 11.45 × 121 mm 상자)이고, 카메라는 `realsense2_description`의 D435 매크로(`camera_link` 등)다. D435i는 몸체 치수가 같다.
+- 브라켓이 플랜지와 RG2 사이에 끼므로 RG2를 `has_bracket="true"`로 4 mm 밀어 붙인다. 수업 패키지의 `m0609_with_rg2_camera.urdf.xacro`와 같은 장착이다.
+- `tool0`는 두산 원본과 같은 `rpy(π, −π/2, 0)`이다. 플랜지 정면이 `tool0`의 +x, RG2의 +z 방향이다.
+- `config/m0609.srdf.xacro`는 카메라 모드에서 `link_6`·`link_5`·`bracket_link`·`camera_link`·`rg2_base_link` 사이의 인접·불가능 충돌 쌍을 제외한다.
+- 두 launch에 `camera` 인자가 있다. `rg2:=false`에서 켜면 오류로 멈춘다. `package.xml`에 `realsense2_description`을 추가했다.
+
+```bash
+ros2 pkg prefix realsense2_description     # 없으면 sudo apt install ros-jazzy-realsense2-description
+ros2 launch m0609_gz moveit.launch.py rg2:=true camera:=true
+```
+
+RViz에서 손목에 브라켓과 카메라가 보이고, **Plan**이 시작 상태 충돌 없이 성공하는지 확인한다. 실물 핸드-아이와의 비교는 [검증 기록](../../docs/validation.md#손목-카메라-모델)에 있다.
+
+**팀 프로젝트와의 관계.** 협동2 `work_project`의 `work_bringup/config/moveit/`은 이 모델에서 ros2_control·Gazebo 부분을 뺀 계획 전용 사본(`m0609_rg2_camera.urdf.xacro`, `.srdf.xacro`)을 쓴다. 충돌 쌍이나 장착을 바꾸면 양쪽을 같이 고친다.
+
 ## MoveIt에서 RG2와 팔 끝 제어
 
 RG2 모드의 팔 계획 그룹 `manipulator`는 `rg2_tcp`를 목표 링크로 사용한다. `rg2_tcp`는 RG2 베이스 +Z 방향으로 217 mm에 고정했다. 이 값은 설치된 손가락 메시에서 잡은 시뮬레이션용 기준이며 실제 장비의 TCP는 별도 보정 대상이다.

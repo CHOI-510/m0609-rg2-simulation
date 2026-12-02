@@ -5,6 +5,7 @@
 - MoveIt/RViz에서 로봇, 파지 장면, 계획 궤적을 확인할 수 있습니다.
 - MoveIt에서 계획한 **접근 → 닫기 → 상승**을 Gazebo에서 실행하고, 상자의 상승량과 손가락 접촉으로 파지를 검증할 수 있습니다.
 - Gazebo에서 실행한 관절 궤적을 JSON으로 저장해 MuJoCo에서 재생할 수 있습니다. 저장소에 포함된 기준 궤적으로 반복 파지와 `PickEnv`도 바로 실행할 수 있습니다.
+- `camera:=true`로 실물과 같은 **손목 RealSense 브라켓과 D435(i)** 를 모델에 붙여 MoveIt 충돌 검사에 넣을 수 있습니다. 이 모델은 협동2 팀 프로젝트(`work_project`)의 계획용 모델 원본입니다. [손목 카메라](src/m0609_gz/README.md#손목-브라켓과-카메라-cameratrue)
 
 현재 검증 범위는 **상자를 잡아 들어 올린 뒤 유지하는 단계까지**입니다. 내려놓기, 실기 연동, 정책 학습은 확장 항목입니다.
 
@@ -110,7 +111,7 @@ MuJoCo는 저장된 **관절 명령**을 입력으로 사용합니다. Gazebo와
 
 | 파일·폴더 | 역할 |
 | --- | --- |
-| [src/m0609_gz/](src/m0609_gz/) | Gazebo 월드, 로봇 URDF, MoveIt 설정, 실행·기록 도구 |
+| [src/m0609_gz/](src/m0609_gz/) | Gazebo 월드, 로봇 URDF(RG2·손목 카메라 선택), MoveIt 설정, 실행·기록 도구 |
 | [mujoco_demo/models/](mujoco_demo/models/) | M0609 MJCF, RG2 모델과 메시, 라이선스 |
 | [mujoco_demo/trajectories/](mujoco_demo/trajectories/) | 검증에 사용한 기준 관절 궤적 |
 | [demo_pick.py](mujoco_demo/demo_pick.py), [replay.py](mujoco_demo/replay.py) | 독립 파지 데모와 JSON 궤적 재생 |

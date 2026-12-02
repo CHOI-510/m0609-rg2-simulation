@@ -1,11 +1,18 @@
 <?xml version="1.0"?>
 <robot name="m0609" xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:arg name="rg2" default="false"/>
+  <!-- camera:=true (rg2 필요): 실물 RealSense 브라켓 + D435(i) 손목 카메라. 브라켓 두께만큼 RG2 가 4 mm 밀린다.
+       출처: m0609_rg2_bringup/urdf/realsense_bracket.urdf.xacro (수업 패키지, m0609_with_rg2_camera 와 같은 장착).
+       핸드-아이 실측(robot_view_hand_eye.yaml)과 방향은 일치, 위치는 약 25 mm 차이 (link_6 기준 22.5,62.5,13.0 vs 33.9,77.8,29.0 mm) -->
+  <xacro:arg name="camera" default="false"/>
   <xacro:include filename="$(find dsr_description2)/xacro/macro.m0609.white.xacro"/>
   <xacro:m0609 namespace="" simple="true"/>
 
   <xacro:if value="$(arg rg2)">
     <xacro:include filename="$(find m0609_rg2_bringup)/urdf/onrobot_rg2_model_macro.xacro"/>
+    <xacro:if value="$(arg camera)">
+      <xacro:include filename="$(find m0609_rg2_bringup)/urdf/realsense_bracket.urdf.xacro"/>
+    </xacro:if>
     <link name="tool0"/>
     <joint name="joint_6-tool0" type="fixed">
       <parent link="link_6"/>
@@ -14,7 +21,7 @@
     </joint>
 
     <!-- Reuse the installed geometry and mimic joints without the Classic assembly macro. -->
-    <xacro:base_link prefix="rg2_" effector_base="tool0"/>
+    <xacro:base_link prefix="rg2_" effector_base="tool0" has_bracket="$(arg camera)"/>
     <xacro:finger_links prefix="rg2_" fingerprefix="left"/>
     <xacro:finger_links prefix="rg2_" fingerprefix="right"/>
     <xacro:finger_joint prefix="rg2_"/>

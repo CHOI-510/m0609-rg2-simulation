@@ -47,6 +47,25 @@ Ubuntu 24.04에서 ROS 2 Jazzy, MoveIt 2.12.4, Gazebo Harmonic 8.15.0, gz_ros2_c
 - `pick` 옵션을 생략한 기존 Gazebo·MoveIt 경로도 도메인 114에서 재검증했다. 세 컨트롤러가 활성화됐고, 팔 1축 및 RG2 열림·닫힘 MoveIt 액션이 모두 성공했다. 측정값은 각각 0.498073, −0.498233, +0.698061 rad였다. 새 월드의 SDF 검증과 두 launch의 인자 조회도 통과했다.
 - 기본 샌드박스에서 `failed to enumerate interfaces for "udp": -1`이 발생해 DDS 검증은 허용된 로컬 셸에서 진행했다. 새 파이프라인은 헤드리스에서 검증했으며 당시 GUI 재실행은 확인 범위에 포함되지 않았다.
 
+### 손목 카메라 모델
+
+2026-12-03, 사용자 노트북(Ubuntu 24.04, ROS 2 Jazzy, MoveIt 2.12)에서 `ros2 launch m0609_gz moveit.launch.py rg2:=true camera:=true`를 Gazebo 없이 실행했다.
+
+- `move_group`이 모델을 읽고 `You can start planning now!`까지 초기화됐다. RViz에서 손목 브라켓과 카메라가 보였다.
+- RViz **Plan** 두 번이 모두 `CheckStartStateCollision`을 통과하고 OMPL(RRTConnect)로 각각 0.032초, 0.026초에 성공했다.
+- Gazebo 없이 띄우면 `/clock`이 없어 RViz interactive marker가 초기화 요청을 반복하는 로그가 나올 수 있다. 계획에는 영향이 없었다. `No 3D sensor plugin(s) defined for octomap updates`, `/recognize_objects not available`, 종료 시 `move_group` 스택 트레이스도 기능과 무관한 기본 메시지다.
+
+모델과 실물 핸드-아이(`work_project` `config/calib/robot_view_hand_eye.yaml`, TCP z 208.4 mm 기준)를 `link_6` → 컬러 광학 프레임으로 맞춰 비교했다.
+
+| | 위치 (mm) | 방향 |
+| --- | --- | --- |
+| 모델 (브라켓 STL + D435 공칭) | (22.5, 62.5, 13.0) | 플랜지 정면을 봄, z축 180° |
+| 핸드-아이 실측 | (33.9, 77.8, 29.0) | 같음 (0.8° 이내) |
+
+방향은 일치하고 위치는 약 25 mm(11, 15, 16) 다르다. 충돌 검사용으로 모델을 그대로 쓰고, 비전팀이 핸드-아이를 2~3곳에서 확인한 뒤 필요하면 카메라 장착 `origin`을 옮긴다.
+
+미검증: `sim.launch.py camera:=true`(Gazebo 스폰), `pick:=true`와 함께 쓰는 경우, MuJoCo 모델의 카메라.
+
 ### 미검증 범위
 
 - 새 파이프라인의 Gazebo·RViz GUI 재실행 및 다른 팀원 PC에서의 실행은 아직 검증 기록이 없다. 독립 MuJoCo 뷰어는 위에 기록한 환경에서 확인했다.
