@@ -15,7 +15,10 @@ def launch_moveit(context):
     with_pick = IfCondition(LaunchConfiguration('pick')).evaluate(context)
     if with_pick and not with_rg2:
         raise ValueError('pick:=true requires rg2:=true')
-    mappings = {'rg2': str(with_rg2).lower()}
+    with_camera = IfCondition(LaunchConfiguration('camera')).evaluate(context)
+    if with_camera and not with_rg2:
+        raise ValueError('camera:=true requires rg2:=true')
+    mappings = {'rg2': str(with_rg2).lower(), 'camera': str(with_camera).lower()}
     package = get_package_share_path('m0609_gz')
     config = package / 'config'
     doosan = get_package_share_path('dsr_moveit_config_m0609')
@@ -105,6 +108,10 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'rg2', default_value='false', choices=['true', 'false'],
             description='Plan with the RG2 gripper and use rg2_tcp as the arm tip',
+        ),
+        DeclareLaunchArgument(
+            'camera', default_value='false', choices=['true', 'false'],
+            description='Add the RealSense wrist bracket and D435 camera (needs rg2:=true)',
         ),
         DeclareLaunchArgument('pick', default_value='false', choices=['true', 'false']),
         OpaqueFunction(function=launch_moveit),
