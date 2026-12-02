@@ -5,7 +5,7 @@
 - 개인 워크스페이스 루트는 `~/m0609_moveit_ws`다. 시작할 때 [루트 README](README.md), [구현 상세](docs/implementation.md), [검증 기록](docs/validation.md), [Gazebo 패키지 README](src/m0609_gz/README.md)를 읽는다. 이전 마일스톤 계획은 [초기 인계 기록](docs/initial-plan.md)에 보존한다.
 - `~/ws_cobot_pjt/ws_dsr`는 읽기 전용 ROS 2 underlay다. 기존 소스와 설치 자산을 확인하고 재사용한다. 이 경로에서 수정, 빌드, 브랜치 변경을 하지 않는다.
 - Gazebo 경로의 외부 패키지는 ament 패키지 이름으로 찾는다. 팀원 PC마다 다른 홈 경로를 소스와 모델에 하드코딩하지 않는다. 새 ROS 의존성이 있으면 패키지 매니페스트에 선언한다.
-- `camera:=true` 손목 브라켓·카메라 모델은 협동2 `work_project`의 `work_bringup/config/moveit/` 계획 모델 원본이다. 장착·충돌 쌍을 바꾸면 그쪽 사본도 같이 고치고 [검증 기록](docs/validation.md)에 남긴다.
+- 협동2 `work_project`가 이 패키지를 clone해서 실물 계획 모델로 참조한다(`rg2:=true camera:=true`). 모델 경로, xacro 인자, 링크 이름(`world`, `tool0`, `bracket_link`, `camera_link`, `rg2_*`)을 바꾸지 않는다. 장착·충돌 쌍을 바꾸면 [검증 기록](docs/validation.md)에 남긴다.
 - 기존 `src/m0609_gz`는 Gazebo Harmonic과 MoveIt 2 데모다. 새 Python MuJoCo 데모는 루트의 `mujoco_demo/`에 추가한다. 구현 과정에서 기존 launch 동작을 보존한다.
 - Python 의존성은 프로젝트별 가상환경에 설치한다. ROS 실행 검증은 실기와 분리된 로컬 시뮬레이션 도메인에서 한다.
 
