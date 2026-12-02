@@ -7,7 +7,9 @@
 - M0609 MJCF와 STL은 두산 공식 저장소 커밋 `243af5d1a071f030818bbcd6e9e5ee23d9edacae`의 `dsr_description2/mujoco_models/m0609/`에서 가져왔습니다. `m0609.xml`의 메시 경로는 `assets/` 기준으로 정규화했고 STL은 원본 그대로 보관합니다. [공식 모델](https://github.com/DoosanRobotics/doosan-robot2/tree/243af5d1a071f030818bbcd6e9e5ee23d9edacae/dsr_description2/mujoco_models/m0609) · [Apache 2.0 고지](../mujoco_demo/models/m0609/LICENSE)
 - Gazebo용 URDF는 `dsr_description2`와 `m0609_rg2_bringup`의 Xacro 및 `onrobot_rg_description`의 메시를 사용합니다. MuJoCo용 RG2 시각 메시도 underlay의 `onrobot_rg_description/meshes/rg2/visual`에서 가져왔습니다. [로봇 Xacro](../src/m0609_gz/urdf/m0609.urdf.xacro) · [RG2 MJCF](../mujoco_demo/models/rg2.xml) · [MIT 고지](../mujoco_demo/models/rg2/LICENSE)
 
-두 모델 모두 월드 원점에 로봇 베이스를 고정합니다. URDF의 `link_6 → tool0 → rg2_base_link` 장착 변환을 MJCF에 옮겼고, TCP는 RG2 베이스의 +Z 방향 217 mm입니다. Gazebo에서는 `rg2_tcp` TF 프레임, MuJoCo에서는 같은 이름의 site입니다. Gazebo의 `gz_ros2_control`은 구동 관절 `rg2_finger_joint`에 위치 명령을 보내고 나머지 다섯 관절을 mimic으로 연동합니다. MJCF는 같은 배율과 오프셋을 관절 등식 제약에 사용합니다.
+- 손목 브라켓과 카메라(`camera:=true`)는 `m0609_rg2_bringup/urdf/realsense_bracket.urdf.xacro`(브라켓 STL)와 `realsense2_description`의 D435 매크로를 그대로 씁니다. Gazebo·MoveIt 경로에만 있고 MuJoCo 모델에는 아직 없습니다. [Gazebo 패키지 가이드](../src/m0609_gz/README.md#손목-브라켓과-카메라-cameratrue)
+
+두 모델 모두 월드 원점에 로봇 베이스를 고정합니다. URDF의 `link_6 → tool0 → rg2_base_link` 장착 변환을 MJCF에 옮겼고, TCP는 RG2 베이스의 +Z 방향 217 mm입니다. `tool0`는 두산 원본과 같이 `link_6`에서 `rpy(π, −π/2, 0)` 돌아 있어 플랜지 정면이 `tool0` +x입니다. `camera:=true`면 브라켓 두께만큼 RG2가 4 mm 더 나옵니다. Gazebo에서는 `rg2_tcp` TF 프레임, MuJoCo에서는 같은 이름의 site입니다. Gazebo의 `gz_ros2_control`은 구동 관절 `rg2_finger_joint`에 위치 명령을 보내고 나머지 다섯 관절을 mimic으로 연동합니다. MJCF는 같은 배율과 오프셋을 관절 등식 제약에 사용합니다.
 
 ## 장면과 접촉
 
@@ -48,7 +50,7 @@ MuJoCo는 관절 이름을 매핑하고, 위치만 있으면 선형, 속도까�
 ## 처음부터 셋업하기
 
 1. **Python**. ROS 설정을 불러오지 않은 터미널의 저장소 루트에서 `python3 -m venv .venv`, `source .venv/bin/activate`, `python -m pip install -r mujoco_demo/requirements.txt`, `python -m pip check`를 실행합니다. Gazebo용 underlay는 필요 없습니다.
-2. **ROS**. Ubuntu 24.04의 ROS 2 Jazzy 환경에 Gazebo Harmonic, MoveIt 2, `gz_ros2_control`을 준비합니다. 팀의 빌드된 `ws_dsr`에는 `dsr_description2`, `dsr_moveit_config_m0609`, `m0609_rg2_bringup`, `onrobot_rg_description`이 필요합니다. 나머지 실행 의존성은 패키지 매니페스트에 있습니다. 팀원의 설치 경로로 `WS_DSR`을 설정하고 ROS와 underlay를 순서대로 source한 뒤 이 저장소에서만 `colcon build --symlink-install`을 실행합니다. [패키지 매니페스트](../src/m0609_gz/package.xml)
+2. **ROS**. Ubuntu 24.04의 ROS 2 Jazzy 환경에 Gazebo Harmonic, MoveIt 2, `gz_ros2_control`을 준비합니다. 팀의 빌드된 `ws_dsr`에는 `dsr_description2`, `dsr_moveit_config_m0609`, `m0609_rg2_bringup`, `onrobot_rg_description`이 필요합니다. `camera:=true`에는 `realsense2_description`(`ros-jazzy-realsense2-description`)도 필요합니다. 나머지 실행 의존성은 패키지 매니페스트에 있습니다. 팀원의 설치 경로로 `WS_DSR`을 설정하고 ROS와 underlay를 순서대로 source한 뒤 이 저장소에서만 `colcon build --symlink-install`을 실행합니다. [패키지 매니페스트](../src/m0609_gz/package.xml)
 3. **Gazebo 및 MoveIt**. [README의 세 터미널 절차](../README.md#2-gazebo와-moveit을-실행하고-기록)를 따릅니다. `ros2 control list_controllers`에서 `joint_state_broadcaster`, `joint_trajectory_controller`, `rg2_controller`가 모두 활성 상태인지 확인합니다. `ros2 topic echo /clock --once`로 시뮬레이션 시각도 확인할 수 있습니다.
 4. **기록, 재생, 비교**. 새 출력 디렉터리에 `record_pick` 결과를 저장한 뒤 [README의 재생 명령](../README.md#3-mujoco에서-재생하고-비교)을 실행합니다. 측정 보고서와 명령 파일을 같은 실행에서 생성한 것으로 사용합니다.
 
@@ -62,6 +64,7 @@ ros2 pkg prefix dsr_description2
 ros2 pkg prefix dsr_moveit_config_m0609
 ros2 pkg prefix m0609_rg2_bringup
 ros2 pkg prefix onrobot_rg_description
+ros2 pkg prefix realsense2_description     # camera:=true 에만
 colcon build --symlink-install
 ```
 
